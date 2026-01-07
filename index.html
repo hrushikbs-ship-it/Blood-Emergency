@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Blood Emergency Response – Bangalore</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+  padding: 20px;
+}
+h1 { color: #c62828; }
+input, select, button {
+  width: 100%;
+  padding: 10px;
+  margin: 6px 0;
+}
+button {
+  background: #c62828;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+.card {
+  background: white;
+  padding: 15px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+}
+.popup {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #d32f2f;
+  color: white;
+  padding: 15px;
+  border-radius: 10px;
+  display: none;
+  max-width: 300px;
+}
+.popup a {
+  color: yellow;
+  text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🚨 Blood Emergency – Bangalore Only</h1>
+
+<div class="card">
+<h3>🧑 User Registration</h3>
+<input id="name" placeholder="Full Name">
+<select id="blood">
+  <option value="">Select Blood Group</option>
+  <option>A+</option><option>A-</option>
+  <option>B+</option><option>B-</option>
+  <option>O+</option><option>O-</option>
+  <option>AB+</option><option>AB-</option>
+</select>
+<input id="phone" placeholder="Phone Number">
+<button onclick="registerUser()">Register</button>
+</div>
+
+<div class="card">
+<h3>🚑 Emergency Blood Request</h3>
+<select id="reqBlood">
+  <option value="">Blood Needed</option>
+  <option>A+</option><option>A-</option>
+  <option>B+</option><option>B-</option>
+  <option>O+</option><option>O-</option>
+  <option>AB+</option><option>AB-</option>
+</select>
+<select id="urgency">
+  <option>Critical</option>
+  <option>High</option>
+  <option>Normal</option>
+</select>
+<input id="hospital" placeholder="Hospital Name">
+<button onclick="createRequest()">Post Emergency</button>
+</div>
+
+<div id="popup" class="popup"></div>
+
+<script>
+const BANGALORE = {
+  latMin: 12.7343,
+  latMax: 13.1737,
+  lngMin: 77.3796,
+  lngMax: 77.8827
+};
+
+function isBangalore(lat, lng) {
+  return lat >= BANGALORE.latMin && lat <= BANGALORE.latMax &&
+         lng >= BANGALORE.lngMin && lng <= BANGALORE.lngMax;
+}
+
+function registerUser() {
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat = pos.coords.latitude;
+    const lng = pos.coords.longitude;
+
+    if (!isBangalore(lat, lng)) {
+      alert("❌ Only Bangalore users are allowed");
+      return;
+    }
+
+    const user = {
+      name: name.value,
+      blood: blood.value,
+      phone: phone.value,
+      lat, lng
+    };
+
+    localStorage.setItem("user", JSON.stringify(user));
+    alert("✅ Registered Successfully");
+  });
+}
+
+function createRequest() {
+  const user = JSON.parse(localStorage.getItem("user"));
+  if (!user) {
+    alert("Please register first");
+    return;
+  }
+
+  const request = {
+    blood: reqBlood.value,
+    urgency: urgency.value,
+    hospital: hospital.value,
+    phone: user.phone,
+    map: `https://www.google.com/maps?q=${user.lat},${user.lng}`
+  };
+
+  localStorage.setItem("request", JSON.stringify(request));
+  showPopup(request);
+}
+
+function showPopup(data) {
+  const popup = document.getElementById("popup");
+  popup.innerHTML = `
+    <b>${data.blood} Blood Needed</b><br>
+    Urgency: ${data.urgency}<br>
+    Hospital: ${data.hospital}<br>
+    <a href="${data.map}" target="_blank">📍 View Location</a><br>
+    <a href="tel:${data.phone}">📞 Call Now</a>
+  `;
+  popup.style.display = "block";
+}
+</script>
+
+</body>
+</html>
